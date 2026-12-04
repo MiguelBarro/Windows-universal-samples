@@ -1,0 +1,46 @@
+namespace Microsoft.SDKSamples.Kitchen
+{
+    enum OvenTemperature
+    {
+        Low,
+        Medium,
+        High
+    };
+
+    struct Dimensions
+    {
+        Double Depth;
+        Double Height;
+        Double Width;
+    };
+
+    [uuid(332FD2F1-1C69-4C91-949E-4BB67A85BDC5)]
+    interface IAppliance
+    {
+        Double Volume { get; };
+    }
+
+    [interface_name("IBread", F13EA3D5-7B24-4CDE-9E5F-57AF30F0733C)]
+    runtimeclass Bread
+    {
+        String Flavor { get; };
+    }
+
+    [interface_name("IBreadBakedEventArgs", 699B1394-3CEB-4A14-AE23-EFEC518B088B)]
+    runtimeclass BreadBakedEventArgs
+    {
+        Bread Bread { get; };
+    }
+
+    [interface_name("IOven", 6A112353-4F87-4460-A908-2944E92686F3)]
+    [constructor_name("IOvenFactory", F36C2A21-F4E3-4C39-94CE-EB9190AFDAB3)]
+    runtimeclass Oven : IAppliance
+    {
+        [method_name("CreateOven")] Oven(Dimensions dimensions);
+
+        void ConfigurePreheatTemperature(OvenTemperature temperature);
+        void BakeBread(String flavor);
+
+        event Windows.Foundation.TypedEventHandler<Oven, BreadBakedEventArgs> BreadBaked;
+    }
+}

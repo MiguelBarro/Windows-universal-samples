@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Solution>
+  <Configurations>
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Server/CppWinRTComponent_server.vcxproj" Id="cbcfa6fd-856d-470b-ba8d-371d865a4974">
+    <Deploy Solution="*|ARM64" />
+    <Deploy Solution="*|x64" />
+    <Deploy Solution="*|x86" />
+  </Project>
+  <Project Path="cppwinrt/CppWinRTComponent_client_cppwinrt.vcxproj" Id="5086158a-946a-407a-aad2-5e7ed0da3d09">
+    <Deploy Solution="*|ARM64" />
+    <Deploy Solution="*|x64" />
+    <Deploy Solution="*|x86" />
+  </Project>
+</Solution>
