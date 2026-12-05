@@ -11,7 +11,7 @@
     <AppContainerApplication>true</AppContainerApplication>
     <ApplicationType>Windows Store</ApplicationType>
     <ApplicationTypeRevision>10.0</ApplicationTypeRevision>
-    <WindowsTargetPlatformVersion Condition=" '$(WindowsTargetPlatformVersion)' == '' ">10.0.22621.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion Condition=" '$(WindowsTargetPlatformVersion)' == '' ">10.0</WindowsTargetPlatformVersion>
     <WindowsTargetPlatformMinVersion>10.0.17134.0</WindowsTargetPlatformMinVersion>
   </PropertyGroup>
   <PropertyGroup Label="CppWinRT">
@@ -21,9 +21,9 @@
     <CppWinRTPackageVersion>3.0.260818.1</CppWinRTPackageVersion>
     <NuGetPackageRoot Condition="'$(NuGetPackageRoot)' == '' and '$(NUGET_PACKAGES)' != ''">$(NUGET_PACKAGES)\</NuGetPackageRoot>
     <NuGetPackageRoot Condition="'$(NuGetPackageRoot)' == ''">$(UserProfile)\.nuget\packages\</NuGetPackageRoot>
-    <CppWinRTNuGetDir>$(NuGetPackageRoot)microsoft.windows.cppwinrt\$(CppWinRTPackageVersion)</CppWinRTNuGetDir>
+    <CppWinRTNuGetDir>$(NuGetPackageRoot)Microsoft.Windows.CppWinRT.$(CppWinRTPackageVersion)</CppWinRTNuGetDir>
   </PropertyGroup>
-  <Import Project="$(NuGetPackageRoot)Microsoft.Windows.CppWinRT\$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.props" Condition="Exists('$(NuGetPackageRoot)Microsoft.Windows.CppWinRT\$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.props')" />
+  <Import Project="$(NuGetPackageRoot)Microsoft.Windows.CppWinRT.$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.props" Condition="Exists('$(NuGetPackageRoot)Microsoft.Windows.CppWinRT.$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.props')" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|ARM">
@@ -115,7 +115,10 @@
     <ClCompile Include="Oven.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <Midl Include="Microsoft.SDKSamples.Kitchen.idl" />
+    <Midl Include="Microsoft.SDKSamples.Kitchen.idl">
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <DisableReferences>True</DisableReferences>
+    </Midl>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -123,13 +126,13 @@
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
-    <Import Project="$(NuGetPackageRoot)Microsoft.Windows.CppWinRT\$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.targets" Condition="Exists('$(NuGetPackageRoot)Microsoft.Windows.CppWinRT\$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.targets')" />
+    <Import Project="$(NuGetPackageRoot)Microsoft.Windows.CppWinRT.$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.targets" Condition="Exists('$(NuGetPackageRoot)Microsoft.Windows.CppWinRT.$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.targets')" />
   </ImportGroup>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
       <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
     </PropertyGroup>
-    <Error Condition="!Exists('$(NuGetPackageRoot)Microsoft.Windows.CppWinRT\$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.props')" Text="$([System.String]::Format('$(ErrorText)', '$(NuGetPackageRoot)Microsoft.Windows.CppWinRT\$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.props'))" />
-    <Error Condition="!Exists('$(NuGetPackageRoot)Microsoft.Windows.CppWinRT\$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(NuGetPackageRoot)Microsoft.Windows.CppWinRT\$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.targets'))" />
+    <Error Condition="!Exists('$(NuGetPackageRoot)Microsoft.Windows.CppWinRT.$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.props')" Text="$([System.String]::Format('$(ErrorText)', '$(NuGetPackageRoot)Microsoft.Windows.CppWinRT.$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.props'))" />
+    <Error Condition="!Exists('$(NuGetPackageRoot)Microsoft.Windows.CppWinRT.$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(NuGetPackageRoot)Microsoft.Windows.CppWinRT.$(CppWinRTPackageVersion)\build\native\Microsoft.Windows.CppWinRT.targets'))" />
   </Target>
 </Project>
