@@ -62,11 +62,7 @@ void OvenClientWRL::Start_Click(Platform::Object^ sender, Windows::UI::Xaml::Rou
         {
             HRESULT hr = S_OK;
 
-            // Move to the UI thread to interact with the output text box
-            concurrency::create_task(
-                    OvenClientWRLOutput->Dispatcher->RunAsync(
-                        CoreDispatcherPriority::Normal,
-                        ref new DispatchedHandler([this, &hr, pOven, args]() -> void
+            auto ASTA_callback = [this, &hr, pOven, args]() -> void
             {
                 try
                 {
@@ -97,7 +93,20 @@ void OvenClientWRL::Start_Click(Platform::Object^ sender, Windows::UI::Xaml::Rou
                 {
                     hr = ex->HResult;
                 }
-            }))).wait();
+            };
+
+            auto dispatcher = CoreWindow::GetForCurrentThread();
+            if (dispatcher)
+            {
+                ASTA_callback();
+            }
+            else
+            { // Move to the UI thread to interact with the output text box
+                concurrency::create_task(
+                    OvenClientWRLOutput->Dispatcher->RunAsync(
+                        CoreDispatcherPriority::Normal,
+                        ref new DispatchedHandler(ASTA_callback))).wait();
+            }
 
             return hr;
         });
@@ -107,11 +116,7 @@ void OvenClientWRL::Start_Click(Platform::Object^ sender, Windows::UI::Xaml::Rou
         {
             HRESULT hr = S_OK;
 
-            // Move to the UI thread to interact with the output text box
-            concurrency::create_task(
-                OvenClientWRLOutput->Dispatcher->RunAsync(
-                    CoreDispatcherPriority::Normal,
-                    ref new DispatchedHandler([this, &hr]() -> void
+            auto ASTA_callback = [this, &hr]() -> void
             {
                 try
                 {
@@ -122,7 +127,20 @@ void OvenClientWRL::Start_Click(Platform::Object^ sender, Windows::UI::Xaml::Rou
                 {
                     hr = ex->HResult;
                 }
-            }))).wait();
+            };
+
+            auto dispatcher = CoreWindow::GetForCurrentThread();
+            if (dispatcher)
+            {
+                ASTA_callback();
+            }
+            else
+            { // Move to the UI thread to interact with the output text box
+                concurrency::create_task(
+                    OvenClientWRLOutput->Dispatcher->RunAsync(
+                        CoreDispatcherPriority::Normal,
+                        ref new DispatchedHandler(ASTA_callback))).wait();
+            }
 
             return hr;
         });
