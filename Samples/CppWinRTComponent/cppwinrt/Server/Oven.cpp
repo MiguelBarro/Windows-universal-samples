@@ -50,10 +50,17 @@ namespace winrt::Microsoft::SDKSamples::Kitchen::implementation
 
         Kitchen::Bread bread { make<Bread>(flavor) };
         Kitchen::BreadBakedEventArgs args{ make<BreadBakedEventArgs>(bread) };
-        timer_ = winrt::Windows::System::Threading::ThreadPoolTimer::CreateTimer(
-            [this, args](winrt::Windows::System::Threading::ThreadPoolTimer const&) {
-                // We don't need keep a strong reference because the timer will be canceled
-                // on Oven destruction
+
+        // To avoid in-proc issues, we will raise the events on the same thread (ASTA)
+        // which calls the Oven::BakeBread method
+        apartment_context ctx;
+
+        winrt::Windows::System::Threading::ThreadPoolTimer::CreateTimer(
+            [=, this](winrt::Windows::System::Threading::ThreadPoolTimer const&) -> winrt::fire_and_forget
+            {
+                // Move to the original context
+                co_await ctx;
+
                 breadBaked_(*this, args);
             },
             preheatTime);

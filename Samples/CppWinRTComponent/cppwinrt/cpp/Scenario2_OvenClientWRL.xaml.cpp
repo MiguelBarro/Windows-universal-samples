@@ -61,53 +61,35 @@ void OvenClientWRL::Start_Click(Platform::Object^ sender, Windows::UI::Xaml::Rou
             [this](ABI::Microsoft::SDKSamples::Kitchen::IOven* pOven, ABI::Microsoft::SDKSamples::Kitchen::IBreadBakedEventArgs* args) -> HRESULT
         {
             HRESULT hr = S_OK;
-
-            auto ASTA_callback = [this, &hr, pOven, args]() -> void
+            try
             {
-                try
-                {
-                    // To append to the output text a C++\CX call is made. Catch any Windows Runtime exceptions and turn them into HRESULTS.
-                    OvenClientWRLOutput->Text += "Event Handler 1: Invoked\n";
+                // To append to the output text a C++\CX call is made. Catch any Windows Runtime exceptions and turn them into HRESULTS.
+                OvenClientWRLOutput->Text += "Event Handler 1: Invoked\n";
 
-                    ComPtr<ABI::Microsoft::SDKSamples::Kitchen::IAppliance> appliance;
-                    hr = pOven->QueryInterface(IID_PPV_ARGS(&appliance));
-                    if (FAILED(hr)) throw ref new Platform::COMException(hr);
+                ComPtr<ABI::Microsoft::SDKSamples::Kitchen::IAppliance> appliance;
+                hr = pOven->QueryInterface(IID_PPV_ARGS(&appliance));
+                if (FAILED(hr)) throw ref new Platform::COMException(hr);
 
-                    double volume;
-                    hr = appliance->get_Volume(&volume);
-                    if (FAILED(hr)) throw ref new Platform::COMException(hr);
+                double volume;
+                hr = appliance->get_Volume(&volume);
+                if (FAILED(hr)) throw ref new Platform::COMException(hr);
 
-                    OvenClientWRLOutput->Text += "Event Handler 1: Oven volume is: " + volume.ToString() + "\n";
+                OvenClientWRLOutput->Text += "Event Handler 1: Oven volume is: " + volume.ToString() + "\n";
 
-                    ComPtr<ABI::Microsoft::SDKSamples::Kitchen::IBread> bread;
-                    hr = args->get_Bread(&bread);
-                    if (FAILED(hr)) throw ref new Platform::COMException(hr);
+                ComPtr<ABI::Microsoft::SDKSamples::Kitchen::IBread> bread;
+                hr = args->get_Bread(&bread);
+                if (FAILED(hr)) throw ref new Platform::COMException(hr);
 
-                    HString flavor;
-                    hr = bread->get_Flavor(flavor.GetAddressOf());
-                    if (FAILED(hr)) throw ref new Platform::COMException(hr);
+                HString flavor;
+                hr = bread->get_Flavor(flavor.GetAddressOf());
+                if (FAILED(hr)) throw ref new Platform::COMException(hr);
 
-                    OvenClientWRLOutput->Text += "Event Handler 1: Bread flavor is: " + ref new Platform::String(flavor.Get()) + "\n";
-                }
-                catch (Platform::COMException^ ex)
-                {
-                    hr = ex->HResult;
-                }
-            };
-
-            auto dispatcher = CoreWindow::GetForCurrentThread();
-            if (dispatcher)
+                OvenClientWRLOutput->Text += "Event Handler 1: Bread flavor is: " + ref new Platform::String(flavor.Get()) + "\n";
+            }
+            catch (Platform::COMException^ ex)
             {
-                ASTA_callback();
+                hr = ex->HResult;
             }
-            else
-            { // Move to the UI thread to interact with the output text box
-                concurrency::create_task(
-                    OvenClientWRLOutput->Dispatcher->RunAsync(
-                        CoreDispatcherPriority::Normal,
-                        ref new DispatchedHandler(ASTA_callback))).wait();
-            }
-
             return hr;
         });
 
@@ -115,33 +97,15 @@ void OvenClientWRL::Start_Click(Platform::Object^ sender, Windows::UI::Xaml::Rou
             [this](ABI::Microsoft::SDKSamples::Kitchen::IOven* oven, ABI::Microsoft::SDKSamples::Kitchen::IBreadBakedEventArgs* args) -> HRESULT
         {
             HRESULT hr = S_OK;
-
-            auto ASTA_callback = [this, &hr]() -> void
+            try
             {
-                try
-                {
-                    // To append to the output text a C++\CX call is made. Catch any Windows Runtime exceptions and turn them into HRESULTS.
-                    OvenClientWRLOutput->Text += "Event Handler 2: Invoked\n";
-                }
-                catch (Platform::COMException^ ex)
-                {
-                    hr = ex->HResult;
-                }
-            };
-
-            auto dispatcher = CoreWindow::GetForCurrentThread();
-            if (dispatcher)
+                // To append to the output text a C++\CX call is made. Catch any Windows Runtime exceptions and turn them into HRESULTS.
+                OvenClientWRLOutput->Text += "Event Handler 2: Invoked\n";
+            }
+            catch (Platform::COMException^ ex)
             {
-                ASTA_callback();
+                hr = ex->HResult;
             }
-            else
-            { // Move to the UI thread to interact with the output text box
-                concurrency::create_task(
-                    OvenClientWRLOutput->Dispatcher->RunAsync(
-                        CoreDispatcherPriority::Normal,
-                        ref new DispatchedHandler(ASTA_callback))).wait();
-            }
-
             return hr;
         });
 

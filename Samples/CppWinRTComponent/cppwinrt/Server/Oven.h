@@ -16,9 +16,8 @@ namespace winrt::Microsoft::SDKSamples::Kitchen::implementation
 
     private:
         winrt::event<Windows::Foundation::TypedEventHandler<Kitchen::Oven, Kitchen::BreadBakedEventArgs>> breadBaked_;
-        winrt::Windows::System::Threading::ThreadPoolTimer timer_ { nullptr };
         Dimensions dims_ = { 1.0, 1.0, 1.0 };
-        OvenTemperature temperature_ = OvenTemperature::Medium;
+        std::atomic<OvenTemperature> temperature_ { OvenTemperature::Medium };
     };
 }
 namespace winrt::Microsoft::SDKSamples::Kitchen::factory_implementation
