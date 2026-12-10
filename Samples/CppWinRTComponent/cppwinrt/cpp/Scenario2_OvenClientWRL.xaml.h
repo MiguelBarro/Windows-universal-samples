@@ -6,7 +6,7 @@
 
 #pragma once
 #include "Scenario2_OvenClientWRL.g.h"
-#include "..\Server\Microsoft.SDKSamples.Kitchen.h"
+#include "../Server/Microsoft.SDKSamples.Kitchen.h"
 
 namespace SDKTemplate
 {

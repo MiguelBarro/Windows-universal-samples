@@ -20,4 +20,8 @@
     <Deploy Solution="*|x64" />
     <Deploy Solution="*|x86" />
   </Project>
+  <BuildDependencies>
+    <BuildDependency Project="be8bca26-4e72-49bb-bcea-0a507b0ea66a" DependsOn="cbcfa6fd-856d-470b-ba8d-371d865a4974" />
+    <!-- <BuildDependency Project="5086158a-946a-407a-aad2-5e7ed0da3d09" DependsOn="cbcfa6fd-856d-470b-ba8d-371d865a4974" /> -->
+  </BuildDependencies>
 </Solution>

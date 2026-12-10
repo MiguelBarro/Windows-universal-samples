@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup Label="Arguments">
+    <ExternalServer Condition="'$(ExternalServer)' == ''">false</ExternalServer>
     <OutOfProcessComponent Condition="'$(OutOfProcessComponent)' == ''">false</OutOfProcessComponent>
   </PropertyGroup>
   <PropertyGroup>
@@ -149,11 +150,16 @@
       <SubType>Designer</SubType>
     </Page>
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(ExternalServer)' == 'false'">
     <AppxManifest Include="Package.appxmanifest" Condition="'$(OutOfProcessComponent)' == 'false'">
       <SubType>Designer</SubType>
     </AppxManifest>
     <AppxManifest Include="PackageOutProc.appxmanifest" Condition="'$(OutOfProcessComponent)' == 'true'">
+      <SubType>Designer</SubType>
+    </AppxManifest>
+  </ItemGroup>
+  <ItemGroup Condition="'$(ExternalServer)' == 'true'">
+    <AppxManifest Include="PackageExternal.appxmanifest">
       <SubType>Designer</SubType>
     </AppxManifest>
   </ItemGroup>
@@ -213,11 +219,32 @@
     </Image>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Server\CppWinRTComponent_server.vcxproj">
-        <Project>{cbcfa6fd-856d-470b-ba8d-371d865a4974}</Project>
+    <ProjectReference
+        Include="..\Server\CppWinRTComponent_server.vcxproj"
+        Condition="'$(ExternalServer)' == 'false'">
+    <Project>{cbcfa6fd-856d-470b-ba8d-371d865a4974}</Project>
     </ProjectReference>
+    <ReferencePath
+        Include="Microsoft.SDKSamples.Kitchen.winmd"
+        Condition="'$(ExternalServer)' == 'true'">
+      <WinMDFile>true</WinMDFile>
+      <ReferenceSourceTarget>ResolveAssemblyReference</ReferenceSourceTarget>
+      <IsSystemReference>true</IsSystemReference>
+    </ReferencePath>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <Target Name="AfterGenerateAppxManifest" Condition="'$(ExternalServer)' == 'true'" AfterTargets="GenerateAppxManifest">
+    <PropertyGroup>
+      <Namespace>
+        <Namespace Prefix="uap" Uri="http://schemas.microsoft.com/appx/manifest/foundation/windows10" />
+      </Namespace>
+    </PropertyGroup>
+    <XmlPoke
+        XmlInputPath="@(AllGeneratedManifests)"
+        Namespaces="$(Namespace)"
+        Query="/uap:Package/uap:Dependencies/uap:PackageDependency[@Name='Microsoft.SDKSamples.Kitchen']/@Name"
+        Value="Microsoft.SDKSamples.Kitchen.$(Configuration)" />
+  </Target>
 </Project>
