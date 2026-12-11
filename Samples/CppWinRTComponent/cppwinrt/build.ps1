@@ -1,18 +1,26 @@
 # build.ps1
-# CertificatePath is only required for external modules
+# CertificatePath and Password is only required for external modules
 # It must fulfill the requirements impose by the Add-AppDevPackage.ps1 script
-# Install the certificate requires running this script as administrator
+# Certificates must use a private key (e.g. .pfx) protected with a password
+# in order to be installed by normal users.
 Param(
     [ValidateSet("Debug", "Release", "RelWithDebInfo")]
+    [Parameter(ParameterSetName = "Normal")]
+    [Parameter(ParameterSetName = "External")]
     [String]$Config="Debug",
 
+    [Parameter(ParameterSetName = "Normal")]
+    [Parameter(ParameterSetName = "External")]
     [Switch]$OutProc = $false,
 
-    [Parameter(Mandatory, ParameterSetName = "External")]
+    [Parameter(ParameterSetName = "External")]
     [Switch]$External = $false,
 
     [Parameter(Mandatory, ParameterSetName = "External")]
-    [String]$CertificatePath = $null
+    [String]$CertificatePath = $null,
+
+    [Parameter(Mandatory, ParameterSetName = "External")]
+    [String]$CertificatePassword = $null
 )
 
 $ErrorActionPreference = "Stop"
@@ -27,8 +35,9 @@ if ($pwd.Path -notmatch "Samples.CppWinRTComponent.cppwinrt")
 {
     cd C:/localrepos/Windows-universal-samples/Samples/CppWinRTComponent/cppwinrt
 }
-Get-AppxPackage *CppWinRTComponent* | Remove-AppxPackage
-Get-AppxPackage *Kitchen* | Remove-AppxPackage
+
+Get-AppxPackage Microsoft.SDKSamples.CppWinRTComponent* | Remove-AppxPackage
+Get-AppxPackage Microsoft.SDKSamples.Kitchen* | Remove-AppxPackage -ErrorAction SilentlyContinue
 
 clear
 $type = if ($OutProc) { "-p:OutOfProcessComponent=true" } else { "" }
@@ -42,24 +51,16 @@ if (-not (Test-Path $Env:TMP/Execute-AppxRecipe.ps1))
 
 if ($external)
 { # registering the external server package
-
-    Write-Error "Registering the external server package searching in $PSScriptRoot"
-
-    $appxpath = gi "$PSScriptRoot/Server/AppPackages/CppWinRTComponent_server/CppWinRTComponent_server_1.0.0.0_x64_${config}_Test" `
-                -ErrorAction SilentlyContinue
+    $appxpath = gci -Recurse -Path "$PSScriptRoot/*" -Filter CppWinRTComponent_server*${config}.appx
     if (-not $appxpath)
     {
-        $appxpath = gi "$PSScriptRoot/AppPackages/CppWinRTComponent_server/CppWinRTComponent_server_1.0.0.0_${config}_Debug_Test" `
-                    -ErrorAction SilentlyContinue
+        $appxpath = gci -Recurse -Path "$PSScriptRoot/*" -Filter CppWinRTComponent_server*x64.appx
     }
-    elseif (-not $appxpath)
-    {
-        $appxpath = gi "$PSScriptRoot/Server/AppPackages/CppWinRTComponent_server/CppWinRTComponent_server_1.0.0.0_x64_Test"
-    }
+    $appxpath = $appxpath.FullName | Split-Path
     pushd $appxpath
     # Framework packages cannot be registered in developer mode like Add-AppxPackage does, fallback to proper install
     # Sign the package with the provided certificate
-    signtool.exe sign /fd SHA256 /f $CertificatePath (gi *.appx).FullName 
+    signtool.exe sign /fd SHA256 /f $CertificatePath /p $CertificatePassword (gi *.appx).FullName 
     # Install
     & ./Install.ps1 -Force -SkipLoggingTelemetry -CertificatePath $CertificatePath
     popd
@@ -68,7 +69,7 @@ if ($external)
 # registering C++/CX client
 $params = @{
     AppxRecipePath = "$PSScriptRoot/x64/$config/CppWinRTComponent_client_cpp/CppWinRTComponent_client_cpp.build.appxrecipe"
-    LayoutPath = "$PSScriptRoot/x64/$config/CppWinRTComponent_server/AppX"
+    LayoutPath = "$PSScriptRoot/x64/$config/CppWinRTComponent_client_cpp/AppX"
     Force = $true
 }
 & $env:TMP/Execute-AppxRecipe.ps1 @params
@@ -76,7 +77,7 @@ pushd $params.LayoutPath
 Add-AppxPackage -Register AppxManifest.xml
 popd
 
-# $publisherid = (Get-AppxPackage *CppWinRTComponent*).PublisherId
+# $publisherid = (Get-AppxPackage Microsoft.SDKSamples.CppWinRTComponent*).PublisherId
 # cdbx64 -plmPackage Microsoft.SDKSamples.CppWinRTComponent.CPP_1.0.0.0_x64__$publisherid -plmApp Microsoft.SDKSamples.CppWinRTComponent.CPP
 # explorer.exe shell:appsFolder\Microsoft.SDKSamples.CppWinRTComponent.CPP_$publisherid!Microsoft.SDKSamples.CppWinRTComponent.CPP
 # start shell:appsFolder\Microsoft.SDKSamples.CppWinRTComponent.CPP_$publisherid!Microsoft.SDKSamples.CppWinRTComponent.CPP
